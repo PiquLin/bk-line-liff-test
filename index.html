@@ -119,7 +119,11 @@
             }, 15000);
           })
         ]);
+const idToken = liff.getIDToken();
 
+if (!idToken) {
+  throw new Error('無法取得 LINE 身分驗證憑證');
+}
         status.textContent = '✅ LINE 身分識別成功';
 
         status.style.color = '#06A84F';
