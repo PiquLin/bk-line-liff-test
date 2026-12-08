@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport"
+        content="width=device-width, initial-scale=1.0">
+
+  <title>BK匹克球空間 LINE身分識別測試</title>
+
+  <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
+
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #172747;
+      color: white;
+      text-align: center;
+      padding: 25px;
+    }
+
+    .card {
+      background: white;
+      color: #172747;
+      padding: 25px;
+      border-radius: 20px;
+      margin-top: 25px;
+      overflow-wrap: anywhere;
+    }
+
+    #status {
+      font-size: 20px;
+      font-weight: bold;
+      line-height: 1.8;
+    }
+
+    #photo {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    button {
+      background: #06C755;
+      color: white;
+      border: none;
+      padding: 15px 25px;
+      border-radius: 12px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>BK 匹克球空間</h1>
+  <p>LINE 身分識別獨立測試 V1.0</p>
+
+  <div class="card">
+
+    <p id="status">正在初始化 LINE...</p>
+
+    <img id="photo" alt="LINE 大頭貼" hidden>
+
+    <h2 id="name"></h2>
+
+    <p id="uid"></p>
+
+    <button id="loginBtn" hidden>
+      LINE 登入
+    </button>
+
+  </div>
+
+  <script>
+    async function initBKLine() {
+
+      const status = document.getElementById('status');
+      const loginBtn = document.getElementById('loginBtn');
+
+      try {
+
+        await Promise.race([
+          liff.init({
+            liffId: '2013032992-WB10mRSF'
+          }),
+
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              reject(new Error('初始化逾時（15秒）'));
+            }, 15000);
+          })
+        ]);
+
+        status.textContent = 'LINE 初始化成功';
+
+        if (!liff.isLoggedIn()) {
+
+          status.textContent = '請進行 LINE 登入';
+
+          loginBtn.hidden = false;
+
+          loginBtn.onclick = function() {
+            liff.login();
+          };
+
+          return;
+        }
+
+        status.textContent = '正在取得 LINE 個人資料...';
+
+        const profile = await Promise.race([
+          liff.getProfile(),
+
+          new Promise((_, reject) => {
+            setTimeout(() => {
+              reject(new Error('取得個人資料逾時'));
+            }, 15000);
+          })
+        ]);
+
+        status.textContent = '✅ LINE 身分識別成功';
+
+        status.style.color = '#06A84F';
+
+        document.getElementById('name').textContent =
+          profile.displayName;
+
+        document.getElementById('uid').textContent =
+          'LINE User ID：' +
+          profile.userId.slice(0, 8) +
+          '********';
+
+        if (profile.pictureUrl) {
+
+          const photo = document.getElementById('photo');
+
+          photo.src = profile.pictureUrl;
+
+          photo.hidden = false;
+        }
+
+      } catch (error) {
+
+        status.textContent =
+          '❌ LINE 測試失敗：' + error.message;
+
+        status.style.color = '#DC2626';
+      }
+    }
+
+    window.addEventListener('load', initBKLine);
+  </script>
+
+</body>
+</html>
