@@ -124,6 +124,42 @@ const idToken = liff.getIDToken();
 if (!idToken) {
   throw new Error('無法取得 LINE 身分驗證憑證');
 }
+
+        // ===== BK LINE 後端安全驗證 V1.2 =====
+
+status.textContent = '正在進行 LINE 安全驗證...';
+
+const verifyResponse = await fetch(
+  'https://script.google.com/macros/s/AKfycbxoOBI0KhXtqQtBDkgtq9qa_z9DT7wRWpkEMWfKjUIk8GRoezfWsSfDuwIbZjSaHZxhhA/exec',
+  {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'text/plain;charset=UTF-8'
+    },
+    body: JSON.stringify({
+      action: 'verifyLineIdentity',
+      idToken: idToken
+    }),
+    credentials: 'omit',
+    redirect: 'follow'
+  }
+);
+
+if (!verifyResponse.ok) {
+  throw new Error('LINE 驗證服務連線失敗');
+}
+
+const verifyResult = await verifyResponse.json();
+
+if (
+  verifyResult.success !== true ||
+  !verifyResult.userId ||
+  verifyResult.userId !== profile.userId
+) {
+  throw new Error('LINE 後端身分驗證失敗');
+}
+
+// ===== BK LINE 後端安全驗證結束 =====
         status.textContent = '✅ LINE 身分識別成功';
 
         status.style.color = '#06A84F';
