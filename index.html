@@ -181,6 +181,83 @@ if (
           photo.hidden = false;
         }
 
+    // ===== BK LINE 課程讀取 V1.5 =====
+
+    const bookingApi =
+      'https://script.google.com/macros/s/AKfycbxny4dnN2hTqAJDWfH0Q6dAccVOvSw4-IKc_76Y8vBqrc53POFl4iq-gXXWS8yptj_M/exec';
+
+    const courseBox = document.createElement('div');
+
+    courseBox.className = 'card';
+
+    courseBox.textContent = '正在讀取課程資料...';
+
+    document.body.appendChild(courseBox);
+
+    try {
+
+      const response = await fetch(bookingApi, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'text/plain;charset=UTF-8'
+        },
+        body: JSON.stringify({
+          action: 'getCourses'
+        }),
+        credentials: 'omit',
+        redirect: 'follow'
+      });
+
+      if (!response.ok) {
+        throw new Error('課程連線失敗');
+      }
+
+      const result = await response.json();
+
+      if (result.success !== true ||
+          !Array.isArray(result.courses)) {
+        throw new Error('課程讀取失敗');
+      }
+
+      courseBox.textContent = '';
+
+      const heading = document.createElement('h2');
+      heading.textContent = '開放報名課程';
+      courseBox.appendChild(heading);
+
+      result.courses.forEach(course => {
+
+        const item = document.createElement('p');
+
+        item.textContent =
+          course.name + '\n' +
+          course.time + '\n' +
+          course.place + '\n' +
+          'NT$' + course.price +
+          '／人｜剩餘 ' + course.left + ' 名';
+
+        item.style.whiteSpace = 'pre-wrap';
+        item.style.textAlign = 'left';
+        item.style.lineHeight = '1.8';
+
+        courseBox.appendChild(item);
+
+      });
+
+      if (result.courses.length === 0) {
+        courseBox.append('目前沒有開放報名課程');
+      }
+
+    } catch (error) {
+
+      courseBox.textContent =
+        '課程暫時無法讀取，請稍後再試。';
+
+    }
+
+    // ===== BK LINE 課程讀取結束 =====
+
+
       } catch (error) {
 
         status.textContent =
