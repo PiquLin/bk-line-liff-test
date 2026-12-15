@@ -3,27 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>BK匹克球空間 LINE 報名測試 V1.7</title>
+<title>BK匹克球空間 LINE 課程報名系統</title>
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
 <style>
 *{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#172747;color:white;text-align:center;padding:20px;margin:0}main{max-width:600px;margin:auto}.card{background:white;color:#172747;padding:22px;border-radius:20px;margin:20px 0;overflow-wrap:anywhere}#photo{width:100px;height:100px;border-radius:50%;object-fit:cover}button{background:#06C755;color:white;border:0;padding:15px;border-radius:12px;font-size:17px;cursor:pointer;width:100%;margin-top:12px}button:disabled{opacity:.5;cursor:not-allowed}label{display:block;text-align:left;font-weight:bold;margin-top:15px}input:not([type=checkbox]),select{width:100%;padding:12px;border:1px solid #ccc;border-radius:9px;font-size:16px;margin-top:6px}.course{white-space:pre-wrap;text-align:left;line-height:1.8;border-bottom:1px solid #ddd;padding:12px 0}.error{color:#b91c1c}.notice{background:#fff5d6;padding:12px;border-radius:10px;text-align:left}#receipt{white-space:pre-wrap;text-align:left}[hidden]{display:none!important}a{color:#08783c}
 </style>
 </head>
 <body><main>
-<h1>BK 匹克球空間</h1><p>LINE 獨立報名測試 V1.7</p>
+<h1>BK 匹克球空間</h1><p>LINE 課程報名系統</p>
 <section class="card"><p id="status" role="status">正在初始化 LINE…</p><img id="photo" alt="LINE 大頭貼" hidden><h2 id="name"></h2><p id="uid"></p><button id="loginBtn" hidden>LINE 登入</button></section>
 <section class="card" id="booking" hidden><h2>開放報名課程</h2><div id="courses"></div><button id="refresh" type="button">重新讀取課程</button>
-<form id="form"><h2>學員報名</h2><label>選擇課程<select id="course" required></select></label><label>學員姓名<input id="student" maxlength="60" required autocomplete="name"></label><label>手機號碼<input id="phone" type="tel" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" required></label><label>LINE ID<input id="line" maxlength="100" required></label><p class="notice">此為獨立測試，請勿實際付款。</p><label><input id="consent" type="checkbox" required> 我同意使用上述資料進行測試報名及聯繫。</label><button id="submit" disabled>送出測試報名</button></form><p id="error" class="error" role="alert"></p></section>
-<section class="card" id="result" hidden><h2>測試報名已登記</h2><div id="receipt"></div><p class="notice">待付款（測試紀錄），請勿實際付款。</p></section>
+<form id="form"><h2>學員報名</h2><label>選擇課程<select id="course" required></select></label><label>學員姓名<input id="student" maxlength="60" required autocomplete="name"></label><label>手機號碼<input id="phone" type="tel" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" required></label><label>LINE ID<input id="line" maxlength="100" required></label><p class="notice">報名成功後，請聯繫教練確認付款方式。</p><label><input id="consent" type="checkbox" required> 我同意使用上述資料進行課程報名、付款確認及課程通知。</label><button id="submit" disabled>送出報名</button></form><p id="error" class="error" role="alert"></p></section>
+<section class="card" id="result" hidden><h2>報名成功</h2><div id="receipt"></div><p class="notice">	請聯繫教練確認付款方式。</p></section>
 </main><script>
 'use strict';
-const API='https://script.google.com/macros/s/AKfycbxny4dnN2hTqAJDWfH0Q6dAccVOvSw4-IKc_76Y8vBqrc53POFl4iq-gXXWS8yptj_M/exec';
+const API='https://script.google.com/macros/s/AKfycbyJLxUmcic1spxpNoFSccfR08BrDK-I9bUHK6smpskFpJjbI-tmOg8VjvAuV0ZqIamK/exec';
 const $=id=>document.getElementById(id);
 let verifiedUser='',busy=false,loading=false,completed=false;
 async function api(action,data={}){
  const response=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=UTF-8'},body:JSON.stringify({...data,action}),credentials:'omit',redirect:'follow'});
- if(!response.ok)throw new Error('測試 API 連線失敗');
- let result;try{result=await response.json()}catch(e){throw new Error('API 未回傳 JSON，請確認測試部署權限');}
+ if(!response.ok)throw new Error('報名系統連線失敗');
+ let result;try{result=await response.json()}catch(e){throw new Error('API 未回傳 JSON，請聯繫系統管理員');}
  if(result.success!==true)throw new Error(typeof result.message==='string'?result.message:typeof result.error==='string'?result.error:'操作未成功');
  return result;
 }
@@ -43,6 +43,6 @@ async function init(){try{await liff.init({liffId:'2013032992-WB10mRSF'});if(!li
  $('status').textContent='正在進行 LINE 安全驗證…';const profile=await liff.getProfile();const r=await api('verifyLineIdentity',{idToken:token()});if(!r.userId||r.userId!==profile.userId)throw new Error('LINE 後端身分驗證失敗');verifiedUser=r.userId;$('status').textContent='✓ LINE 身分識別成功';$('status').style.color='#08783c';$('name').textContent=profile.displayName;$('uid').textContent='LINE User ID：'+profile.userId.slice(0,8)+'********';if(profile.pictureUrl){$('photo').src=profile.pictureUrl;$('photo').hidden=false;}$('booking').hidden=false;await loadCourses();
  }catch(e){$('status').textContent='LINE 驗證失敗：'+e.message;$('status').className='error';}}
 $('course').onchange=controls;$('refresh').onclick=loadCourses;
-$('form').onsubmit=async e=>{e.preventDefault();if(busy||loading||completed||!verifiedUser||!$('course').value)return;const data={id:$('course').value,name:$('student').value.trim(),phone:$('phone').value.trim(),line:$('line').value.trim(),consent:$('consent').checked};if(!data.name||!data.line||!/^09\d{8}$/.test(data.phone)||!data.consent){$('error').textContent='請確認報名資料';return;}if(!confirm('確定送出獨立測試報名？請勿實際付款。'))return;busy=true;controls();$('submit').textContent='報名處理中…';$('error').textContent='';try{const r=await api('registerCourse',{...data,idToken:token()});const order=r.order||r.registration||r.data||r.result||r;if(!order.id)throw new Error('未取得報名編號，請先查核測試資料表，勿重複送出');completed=true;$('receipt').textContent=['報名編號：'+order.id,'姓名：'+(order.name||data.name),'課程：'+(order.course||''),'時間：'+(order.time||''),'金額：NT$'+(order.price??''),'狀態：'+(order.status||'待付款')].join('\n');$('booking').hidden=true;$('result').hidden=false;}catch(e){$('error').textContent=e.message+'。若已送出請先查核測試資料表再重試。';}finally{busy=false;$('submit').textContent='送出測試報名';controls();}};
+$('form').onsubmit=async e=>{e.preventDefault();if(busy||loading||completed||!verifiedUser||!$('course').value)return;const data={id:$('course').value,name:$('student').value.trim(),phone:$('phone').value.trim(),line:$('line').value.trim(),consent:$('consent').checked};if(!data.name||!data.line||!/^09\d{8}$/.test(data.phone)||!data.consent){$('error').textContent='請確認報名資料';return;}if(!confirm('確定送出課程報名？'))return;busy=true;controls();$('submit').textContent='報名處理中…';$('error').textContent='';try{const r=await api('registerCourse',{...data,idToken:token()});const order=r.order||r.registration||r.data||r.result||r;if(!order.id)throw new Error('未取得報名編號，請聯絡教練確認，勿重複送出');completed=true;$('receipt').textContent=['報名編號：'+order.id,'姓名：'+(order.name||data.name),'課程：'+(order.course||''),'時間：'+(order.time||''),'金額：NT$'+(order.price??''),'狀態：'+(order.status||'待付款')].join('\n');$('booking').hidden=true;$('result').hidden=false;}catch(e){$('error').textContent=e.message+'。若已送出報名，請先聯絡教練確認再重試。';}finally{busy=false;$('submit').textContent='送出報名';controls();}};
 window.addEventListener('load',init);
 </script></body></html>
