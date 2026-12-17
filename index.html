@@ -14,7 +14,17 @@
 <section class="card"><p id="status" role="status">正在初始化 LINE…</p><img id="photo" alt="LINE 大頭貼" hidden><h2 id="name"></h2><p id="uid"></p><button id="loginBtn" hidden>LINE 登入</button></section>
 <section class="card" id="booking" hidden><h2>開放報名課程</h2><div id="courses"></div><button id="refresh" type="button">重新讀取課程</button>
 <form id="form"><h2>學員報名</h2><label>選擇課程<select id="course" required></select></label><label>學員姓名<input id="student" maxlength="60" required autocomplete="name"></label><label>手機號碼<input id="phone" type="tel" inputmode="numeric" pattern="09[0-9]{8}" maxlength="10" required></label><label>LINE ID<input id="line" maxlength="100" required></label><p class="notice">報名成功後，請聯繫教練確認付款方式。</p><label><input id="consent" type="checkbox" required> 我同意使用上述資料進行課程報名、付款確認及課程通知。</label><button id="submit" disabled>送出報名</button></form><p id="error" class="error" role="alert"></p></section>
-<section class="card" id="result" hidden><h2>報名成功</h2><div id="receipt"></div><p class="notice">	請聯繫教練確認付款方式。</p></section>
+
+<section class="card" id="result" hidden>
+  <h2>報名成功</h2>
+  <div id="receipt"></div>
+  <p class="notice">請點擊下方按鈕，聯繫教練確認付款方式。</p>
+  <a href="https://line.me/ti/p/dESXvr8DSv"
+     style="display:block;background:#06C755;color:white;padding:16px;border-radius:12px;font-size:18px;font-weight:bold;text-decoration:none;margin-top:15px;">
+    立即聯繫教練 LINE
+  </a>
+</section>
+
 </main><script>
 'use strict';
 const API='https://script.google.com/macros/s/AKfycbyJLxUmcic1spxpNoFSccfR08BrDK-I9bUHK6smpskFpJjbI-tmOg8VjvAuV0ZqIamK/exec';
